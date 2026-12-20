@@ -40,7 +40,11 @@ jobs:
         run: |
           erreurs=0
           for fichier in $(find . -name '*.php' -not -path './vendor/*'); do
-            php -l "$fichier" > /dev/null || erreurs=1
+            # n'affiche que les fichiers en erreur, avec le message de PHP
+            if ! php -l "$fichier" > /tmp/lint.txt 2>&1; then
+              cat /tmp/lint.txt
+              erreurs=1
+            fi
           done
           exit $erreurs
 
