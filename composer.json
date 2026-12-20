@@ -1,0 +1,21 @@
+{
+    "name": "bts-sio/kit-projet-web",
+    "description": "Squelette de projet web PHP / MariaDB / Bootstrap pour les projets BTS SIO",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12"
+    },
+    "config": {
+        "platform": {
+            "php": "8.4.1"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

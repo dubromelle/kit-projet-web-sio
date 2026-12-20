@@ -1,0 +1,18 @@
+# Protection du site, en local (Docker) comme en production (InfinityFree)
+
+Options -Indexes
+
+# Fichiers sensibles : accès refusé (403)
+<FilesMatch "^(\.env.*|composer\.(json|lock)|phpunit\.xml|docker-compose\.yml|.*\.md|.*\.sql)$">
+    Require all denied
+</FilesMatch>
+
+# Dossiers qui ne doivent pas être servis : réponse 404
+RedirectMatch 404 ^/(\.git|\.github|bdd|docs|docker|includes|outils|tests|vendor)(/|$)
+
+# En-têtes de sécurité
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

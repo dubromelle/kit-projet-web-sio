@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Configuration de PHPUnit : lance tous les fichiers *Test.php du dossier tests/ -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         displayDetailsOnIncompleteTests="true">
+    <testsuites>
+        <testsuite name="Projet">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

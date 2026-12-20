@@ -1,0 +1,86 @@
+# =====================================================================
+# Pipeline CI/CD du projet
+#
+#  - verifier : à chaque pull request et à chaque push sur main.
+#               Vérifie la syntaxe de tous les fichiers PHP puis lance PHPUnit.
+#               À rendre OBLIGATOIRE dans la protection de main (séance 3).
+#  - deployer : après une fusion sur main, envoie le site sur InfinityFree
+#               par FTP. Désactivé tant que la variable DEPLOIEMENT_ACTIF
+#               ne vaut pas true (séance 4).
+#
+# Secrets à créer (Settings > Secrets and variables > Actions > Secrets) :
+#   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Variable à créer (même page, onglet Variables) :
+#   DEPLOIEMENT_ACTIF = true
+# =====================================================================
+name: Pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:          # bouton « Run workflow » pour relancer à la main
+
+jobs:
+  verifier:
+    name: verifier
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+
+      - name: Installer PHP 8.4 (même version que la production)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql, mbstring
+          tools: composer
+
+      - name: Vérifier la syntaxe de tous les fichiers PHP
+        run: |
+          erreurs=0
+          for fichier in $(find . -name '*.php' -not -path './vendor/*'); do
+            php -l "$fichier" > /dev/null || erreurs=1
+          done
+          exit $erreurs
+
+      - name: Installer PHPUnit
+        run: composer install --no-interaction --no-progress
+
+      - name: Lancer les tests unitaires
+        run: vendor/bin/phpunit
+
+  deployer:
+    name: deployer
+    needs: verifier
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOIEMENT_ACTIF == 'true'
+    runs-on: ubuntu-latest
+    concurrency: production     # jamais deux déploiements en même temps
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+
+      - name: Envoyer le site sur InfinityFree (FTP)
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /htdocs/
+          # Ce qui ne part PAS en production (et .env n'est jamais supprimé du serveur)
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .env
+            .env.example
+            .github/**
+            bdd/**
+            docker/**
+            docs/**
+            tests/**
+            vendor/**
+            composer.json
+            composer.lock
+            phpunit.xml
+            docker-compose.yml
+            **/*.md

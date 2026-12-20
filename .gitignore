@@ -1,0 +1,20 @@
+# Secrets : jamais dans le dépôt
+.env
+.env.*
+!.env.example
+
+# Dépendances installées par Composer
+vendor/
+
+# Cache de PHPUnit
+.phpunit.cache/
+
+# Sauvegardes de base de données (à ranger hors du dépôt)
+*.sql.gz
+sauvegardes/
+
+# Fichiers des systèmes et des éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/settings.json
